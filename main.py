@@ -9,11 +9,12 @@ import random
 import string
 
 def generate_random_string(length):
-    characters = string.ascii_letters + string.digits + string.punctuation
+    characters = string.ascii_letters + string.digits
     random_string = ''.join(random.choices(characters, k=length))
     return random_string
 
 def generate_3d_model(prompt, output_file="output.obj"):
+    DIRECTORY = "output/"
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(f"Using device: {device}")
 
@@ -54,10 +55,16 @@ def generate_3d_model(prompt, output_file="output.obj"):
     mesh = trimesh.Trimesh(vertices=vertices, faces=faces)
 
     # Save
-    mesh.export(output_file)
-    print(f"Saved to {output_file}")
+    
+    mesh.export(f"{DIRECTORY}{output_file}")
+    print(f"Saved to {DIRECTORY}{output_file}")
     print(f"Vertices: {len(mesh.vertices)}, Faces: {len(mesh.faces)}")
 
 
 if __name__ == "__main__":
-    generate_3d_model("game of thrones iron throne")
+    EXTENSION = ".obj"
+    AUTOGEN_NAME = generate_random_string(10)
+    FILENAME = f"{AUTOGEN_NAME}{EXTENSION}"
+    INSTRUCTION = "Please input your prompt for the 3D Model: "
+    prompt = input(INSTRUCTION)
+    generate_3d_model(prompt, FILENAME)
